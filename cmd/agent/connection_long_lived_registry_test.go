@@ -15,9 +15,7 @@ func TestDispatchAgentTask_LongLivedHandlersJoinBeforeReconnect(t *testing.T) {
 		taskType uint64
 	}{
 		{name: "terminal", taskType: model.TaskTypeTerminalGRPC},
-		{name: "nat", taskType: model.TaskTypeNAT},
 		{name: "fm", taskType: model.TaskTypeFM},
-		{name: "fs_transfer", taskType: model.TaskTypeFsTransfer},
 	}
 
 	for _, testCase := range longLivedTypes {

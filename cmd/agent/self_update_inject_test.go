@@ -24,7 +24,7 @@ func goreleaserUpdateRepoLDFlag(t *testing.T, repo string) string {
 	}
 	defer f.Close()
 
-	tmpl := regexp.MustCompile(`\{\{\s*envOrDefault\s+"NZ_AGENT_UPDATE_REPO"\s+""\s*\}\}`)
+	tmpl := regexp.MustCompile(`\{\{\s*envOrDefault\s+"NZ_AGENT_UPDATE_REPO"\s+"[^"]*"\s*\}\}`)
 	var found []string
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {

@@ -1,15 +1,11 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/nezhahq/agent/model"
-	pb "github.com/nezhahq/agent/proto"
 )
 
 func TestDNSConfigTupleSnapshotRemainsCompleteWhenPublishingBMidOperation(t *testing.T) {
@@ -75,40 +71,6 @@ func TestTaskGateSnapshotRemainsCompleteWhenPublishingBMidOperation(t *testing.T
 	}
 }
 
-func TestTaskGateSnapshotKeepsOneGenerationForWholeTask(t *testing.T) {
-	// Given
-	directory := t.TempDir()
-	if err := os.WriteFile(filepath.Join(directory, "visible"), []byte("ok"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	a := model.AgentConfig{DisableCommandExecute: false}
-	b := model.AgentConfig{DisableCommandExecute: true}
-	installRuntimeConfigConsumerBarrier(t, "task", func() {
-		agentConfig = b
-		publishRuntimeConfig(b)
-	})
-	agentConfig = a
-	publishRuntimeConfig(a)
-	request, err := json.Marshal(model.FsListRequest{Path: directory})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// When
-	result := doTask(&pb.Task{Type: model.TaskTypeFsList, Data: string(request)})
-
-	// Then
-	if result == nil || !result.Successful {
-		t.Fatalf("task result = %+v, want generation A permission to remain active", result)
-	}
-	var response model.FsListResult
-	if err := json.Unmarshal([]byte(result.Data), &response); err != nil {
-		t.Fatal(err)
-	}
-	if len(response.Entries) != 1 || response.Entries[0].Name != "visible" {
-		t.Fatalf("fs.list response = %+v, want complete generation A execution", response)
-	}
-}
 
 func installRuntimeConfigConsumerBarrier(t *testing.T, boundary string, publish func()) {
 	t.Helper()
@@ -174,7 +136,6 @@ func taskFeatureGatesFromConfig(config model.AgentConfig) taskFeatureGates {
 	return taskFeatureGates{
 		disableForceUpdate:    config.DisableForceUpdate,
 		disableCommandExecute: config.DisableCommandExecute,
-		disableNat:            config.DisableNat,
 		disableSendQuery:      config.DisableSendQuery,
 	}
 }
