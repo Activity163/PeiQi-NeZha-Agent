@@ -30,6 +30,7 @@ type reportSchedule struct {
 type taskFeatureGates struct {
 	disableForceUpdate    bool
 	disableCommandExecute bool
+	disableNat            bool
 	disableSendQuery      bool
 }
 
@@ -77,6 +78,7 @@ func taskFeatureGatesFrom(config *model.AgentConfig) taskFeatureGates {
 	}
 	runtimeConfigConsumerBarrier("task")
 	gates.disableForceUpdate = config.DisableForceUpdate
+	gates.disableNat = config.DisableNat
 	return gates
 }
 
