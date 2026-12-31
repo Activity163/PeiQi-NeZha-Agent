@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           repository: Activity163/PeiQi-NeZha-Panel
-          ref: __PANEL_REF__
+          ref: e658b4672b11b73f57063efe4b6d4092bc9cea95
           path: panel
           persist-credentials: false
       - name: Set up Go
