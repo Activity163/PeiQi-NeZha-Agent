@@ -71,7 +71,6 @@ func TestTaskGateSnapshotRemainsCompleteWhenPublishingBMidOperation(t *testing.T
 	}
 }
 
-
 func installRuntimeConfigConsumerBarrier(t *testing.T, boundary string, publish func()) {
 	t.Helper()
 	originalConfig := agentConfig
