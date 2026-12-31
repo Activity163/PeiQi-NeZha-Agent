@@ -65,6 +65,11 @@ env_check() {
         *FreeBSD*) os="freebsd" ;;
         *) err "Unknown system: $system"; exit 1 ;;
     esac
+
+    if [ "$os" != "linux" ] || [ "$os_arch" != "amd64" ]; then
+        err "精简版云编译仅提供 linux/amd64 预编译包；当前平台 ${os}/${os_arch} 无云端预编译产物，请自行本地编译"
+        exit 1
+    fi
 }
 
 install() {

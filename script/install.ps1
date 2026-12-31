@@ -1,3 +1,4 @@
+# 注意：本精简版云端构建仅发布 linux/amd64 预编译包，不提供 Windows 云端 Release 资产；本脚本仅供自行本地编译 Windows 二进制后参考使用。
 # Download latest release from GitHub
 if($PSVersionTable.PSVersion.Major -lt 5){
     Write-Host "Require PS >= 5,your PSVersion:"$PSVersionTable.PSVersion.Major -BackgroundColor DarkGreen -ForegroundColor White
