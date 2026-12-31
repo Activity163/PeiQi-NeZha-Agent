@@ -76,14 +76,29 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: ./assets
+          merge-multiple: true
 
-      - name: Checksum
-        run: sha256sum ./assets/*/*.zip | awk -F" |/" '{print $1, $NF}' > checksums.txt
+      - name: Stage release zip and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          ZIP_FILE="$(find assets -type f -name 'nezha-agent_linux_amd64.zip' -print -quit || true)"
+          if [ -n "$ZIP_FILE" ]; then
+            cp "$ZIP_FILE" release-assets/nezha-agent_linux_amd64.zip
+          else
+            BIN_FILE="$(find assets -type f -name 'nezha-agent' -print -quit)"
+            test -n "$BIN_FILE" && [ -f "$BIN_FILE" ]
+            zip -j release-assets/nezha-agent_linux_amd64.zip "$BIN_FILE"
+          fi
+          ( cd release-assets && sha256sum nezha-agent_linux_amd64.zip > checksums.txt && sha256sum -c checksums.txt )
+          test -s release-assets/checksums.txt
+          ls -lh release-assets
 
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            checksums.txt
-            assets/*/*.zip
+            release-assets/checksums.txt
+            release-assets/nezha-agent_linux_amd64.zip
           generate_release_notes: true
