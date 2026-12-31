@@ -48,7 +48,7 @@ func (h fmHandler) run(parent context.Context, gates taskFeatureGates, task *pb.
 	}
 	var fileManagerTask model.TaskFM
 	if err := json.Unmarshal([]byte(task.GetData()), &fileManagerTask); err != nil {
-		printf("FM 任务解析错误: %v", err)
+		errorf("FM 任务解析错误: %v", err)
 		return
 	}
 
@@ -56,13 +56,13 @@ func (h fmHandler) run(parent context.Context, gates taskFeatureGates, task *pb.
 	stream, err := h.openStream(streamContext)
 	if err != nil {
 		cancelStream(err)
-		printf("FM IOStream失败: %v", err)
+		errorf("FM IOStream失败: %v", err)
 		return
 	}
 	owner := newIOStreamWriteOwner(stream, cancelStream)
 	if err := owner.Send(&pb.IOStreamData{Data: fmAttachFrame(fileManagerTask.StreamID)}); err != nil {
 		h.shutdown(owner, nil, err)
-		printf("FM 发送StreamID失败: %v", err)
+		errorf("FM 发送StreamID失败: %v", err)
 		return
 	}
 
@@ -75,7 +75,7 @@ func (h fmHandler) run(parent context.Context, gates taskFeatureGates, task *pb.
 	})
 	if err := h.startKeepalive(owner, h.keepaliveInterval); err != nil {
 		h.shutdown(owner, fileManager, err)
-		printf("FM KeepAlive启动失败: %v", err)
+		errorf("FM KeepAlive启动失败: %v", err)
 		return
 	}
 	println("FM init", fileManagerTask.StreamID)

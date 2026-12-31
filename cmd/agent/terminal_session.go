@@ -70,7 +70,7 @@ func (h terminalHandler) run(parent context.Context, gates taskFeatureGates, tas
 	}
 	var terminal model.TerminalTask
 	if err := json.Unmarshal([]byte(task.GetData()), &terminal); err != nil {
-		printf("Terminal 任务解析错误: %v", err)
+		errorf("Terminal 任务解析错误: %v", err)
 		return
 	}
 
@@ -86,20 +86,20 @@ func (h terminalHandler) run(parent context.Context, gates taskFeatureGates, tas
 	stream, err := h.openStream(streamContext)
 	if err != nil {
 		cancelStream(err)
-		printf("Terminal IOStream失败: %v", err)
+		errorf("Terminal IOStream失败: %v", err)
 		return
 	}
 	owner := newIOStreamWriteOwner(stream, cancelStream)
 	if err := owner.Send(&pb.IOStreamData{Data: terminalAttachFrame(terminal.StreamID)}); err != nil {
 		h.shutdownOwner(parent, owner, err)
-		printf("Terminal 发送StreamID失败: %v", err)
+		errorf("Terminal 发送StreamID失败: %v", err)
 		return
 	}
 
 	tty, err := h.startPTY()
 	if err != nil {
 		h.shutdownOwner(parent, owner, err)
-		printf("Terminal pty.Start失败 %v", err)
+		errorf("Terminal pty.Start失败 %v", err)
 		return
 	}
 	producerContext, cancelProducer := context.WithCancelCause(parent)
@@ -118,7 +118,7 @@ func (h terminalHandler) run(parent context.Context, gates taskFeatureGates, tas
 		ptyErr := tty.Close()
 		shutdownResult := h.shutdownOwner(parent, owner, err)
 		println("terminal exit", terminal.StreamID, ptyErr, shutdownResult.Err)
-		printf("Terminal KeepAlive启动失败: %v", err)
+		errorf("Terminal KeepAlive启动失败: %v", err)
 		return
 	}
 	println("terminal init", terminal.StreamID)

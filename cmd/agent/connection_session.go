@@ -274,13 +274,13 @@ func (s *connectionSession) stopAndWait(graceContext context.Context, cause erro
 		if result.Forced {
 			printf("ReportSystemState forced shutdown: cause=%v, send=%v", result.Cause, result.Err)
 		} else if result.Err != nil {
-			printf("ReportSystemState shutdown failed: %v", result.Err)
+			errorf("ReportSystemState shutdown failed: %v", result.Err)
 		}
 	}
 	if s.requestTask != nil {
 		closeErr := s.requestTask.closeSendOnce()
 		if closeErr != nil {
-			printf("RequestTask shutdown failed: %v", closeErr)
+			errorf("RequestTask shutdown failed: %v", closeErr)
 		}
 	}
 	s.cancelStream(cause)

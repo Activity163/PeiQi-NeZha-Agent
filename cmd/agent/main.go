@@ -86,6 +86,7 @@ var (
 var (
 	println = logger.Println
 	printf  = logger.Printf
+	errorf  = logger.Errorf
 )
 
 const (
@@ -288,7 +289,7 @@ func run() {
 		connectionConfig := loadConnectionConfigTuple()
 		conn, err = grpc.NewClient(connectionConfig.Server, connectionConfig.dialOptions()...)
 		if err != nil {
-			printf("与面板建立连接失败: %v", err)
+			errorf("与面板建立连接失败: %v", err)
 			retry()
 			continue
 		}
@@ -324,7 +325,7 @@ func run() {
 		timeOutCtx, cancel := context.WithTimeout(session.streamContext, 10*time.Second)
 		dashboardBootTimeReceipt, err = client.ReportSystemInfo2(timeOutCtx, hostInfo)
 		if err != nil {
-			printf("上报系统信息失败: %v", err)
+			errorf("上报系统信息失败: %v", err)
 			cancel()
 			reconnectSession(err)
 			continue
@@ -342,7 +343,7 @@ func run() {
 		tasks, err := client.RequestTask(session.requestTaskContext)
 		stopOpen.Stop()
 		if err != nil {
-			printf("请求任务失败: %v", err)
+			errorf("请求任务失败: %v", err)
 			reconnectSession(err)
 			continue
 		}
@@ -351,7 +352,7 @@ func run() {
 
 		reportSession, err := openReportState(session, client)
 		if err != nil {
-			printf("上报状态信息失败: %v", err)
+			errorf("上报状态信息失败: %v", err)
 			reconnectSession(err)
 			continue
 		}
@@ -556,7 +557,7 @@ func reportHost(parent context.Context, config *model.AgentConfig) bool {
 		// the underlying gRPC operation after the connection session is canceled.
 		receipt, err := client.ReportSystemInfo2(rpcContext, hostInfo)
 		if err != nil {
-			printf("ReportSystemInfo2 error: %v", err)
+			errorf("ReportSystemInfo2 error: %v", err)
 			return false
 		}
 		geoReportMu.Lock()
@@ -1096,12 +1097,12 @@ func parseApplyConfigLocked(config *model.AgentConfig, task *pb.Task, result *pb
 	}
 	tmpConfig := config.Clone()
 	if err := json.Unmarshal([]byte(task.GetData()), &tmpConfig); err != nil {
-		printf("Parsing Config failed: %v", err)
+		errorf("Parsing Config failed: %v", err)
 		result.Data = err.Error()
 		return model.AgentConfig{}, false
 	}
 	if err := model.ValidateConfig(&tmpConfig, true); err != nil {
-		printf("Validate Config failed: %v", err)
+		errorf("Validate Config failed: %v", err)
 		result.Data = err.Error()
 		return model.AgentConfig{}, false
 	}
@@ -1175,7 +1176,7 @@ func applyPendingReload(thisTimer *time.Timer, cfg model.AgentConfig) {
 		clearPending()
 	}, notifyReloadWorker); err != nil {
 		clearPending()
-		printf("Save new config failed: %v", err)
+		errorf("Save new config failed: %v", err)
 	}
 }
 
@@ -1210,7 +1211,7 @@ func ioStreamKeepAlive(ctx context.Context, stream pb.NezhaService_IOStreamClien
 			return
 		case <-ticker:
 			if err := stream.Send(&pb.IOStreamData{Data: []byte{}}); err != nil {
-				printf("IOStream KeepAlive failed: %v", err)
+				errorf("IOStream KeepAlive failed: %v", err)
 				return
 			}
 		}
