@@ -85,7 +85,6 @@ type connectionSession struct {
 	cancelRequestTask    context.CancelCauseFunc
 	daemons              sync.WaitGroup
 	longLivedStreamTasks *streamTaskRegistry
-	natSlots             chan struct{}
 	transferSlots        chan struct{}
 	interactiveSlots     chan struct{}
 	resultSlots          chan struct{}
@@ -120,9 +119,8 @@ func newConnectionSession(parent context.Context) *connectionSession {
 		cancelLongLivedTasks: cancelLongLivedTasks,
 		cancelRequestTask:    cancelRequestTask,
 		longLivedStreamTasks: newStreamTaskRegistry(),
-		// Separate budgets keep file transfers and NAT visitors from occupying
+		// Separate budgets keep dashboard update transfers from occupying
 		// all interactive streams or allocating unbounded pending responses.
-		natSlots:         make(chan struct{}, 48),
 		transferSlots:    make(chan struct{}, 8),
 		interactiveSlots: make(chan struct{}, 16),
 		resultSlots:      make(chan struct{}, 32),

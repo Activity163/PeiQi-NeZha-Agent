@@ -2,7 +2,6 @@ package main
 
 import (
 	"github.com/nezhahq/agent/model"
-	"slices"
 	"testing"
 )
 
@@ -19,14 +18,5 @@ func TestDashboardLoopbackAvoidsPublicResolution(t *testing.T) {
 		if got := loadConnectionConfigTuple().Server; got != server {
 			t.Errorf("%q became %q", server, got)
 		}
-	}
-}
-
-func TestExecEnvironmentPreservesProgramData(t *testing.T) {
-	t.Setenv("ProgramData", "system-data")
-	t.Setenv("NZ_CLIENT_SECRET", "not-for-child")
-	env := mcpExecEnv(nil)
-	if !slices.Contains(env, "ProgramData=system-data") || slices.Contains(env, "NZ_CLIENT_SECRET=not-for-child") {
-		t.Fatal("invalid child environment policy")
 	}
 }

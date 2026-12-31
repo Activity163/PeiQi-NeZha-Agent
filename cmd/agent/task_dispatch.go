@@ -70,15 +70,11 @@ func (e agentTaskExecution) dispatch(task *pb.Task) {
 		}
 		e.runAgentTask(e.parent, nil, task)
 		return
-	case model.TaskTypeTerminalGRPC, model.TaskTypeNAT, model.TaskTypeFM, model.TaskTypeFsTransfer,
-		model.TaskTypeUpgradeFromDashboard:
+	case model.TaskTypeTerminalGRPC, model.TaskTypeFM, model.TaskTypeUpgradeFromDashboard:
 		config := loadRuntimeConfig()
 		if e.session != nil {
 			slots := e.session.interactiveSlots
-			switch task.GetType() {
-			case model.TaskTypeNAT:
-				slots = e.session.natSlots
-			case model.TaskTypeFsTransfer, model.TaskTypeUpgradeFromDashboard:
+			if task.GetType() == model.TaskTypeUpgradeFromDashboard {
 				slots = e.session.transferSlots
 			}
 			select {
@@ -208,27 +204,13 @@ func doTaskWithSnapshot(
 	case model.TaskTypeTerminalGRPC:
 		handleTerminalTaskWithConfig(parent, gates, task)
 		return nil
-	case model.TaskTypeNAT:
-		handleNATTaskWithConfig(parent, gates, task)
-		return nil
 	case model.TaskTypeFM:
 		handleFMTaskWithConfig(parent, gates, task)
 		return nil
 	case model.TaskTypeReportConfig:
 		handleReportConfigTaskWithConfig(config, result)
-	case model.TaskTypeExec:
-		handleExecWithContext(parent, gates, task, result)
-	case model.TaskTypeFsList:
-		handleFsListWithContext(parent, gates, task, result)
-	case model.TaskTypeFsRead:
-		handleFsReadTaskWithConfig(gates, task, result)
-	case model.TaskTypeFsWrite:
-		handleFsWriteWithContext(parent, gates, task, result)
-	case model.TaskTypeFsDelete:
-		handleFsDeleteWithContext(parent, gates, task, result)
-	case model.TaskTypeFsTransfer:
-		handleFsTransferTaskWithConfig(parent, gates, task)
-		return nil
+	case model.TaskTypeExec, model.TaskTypeFsList, model.TaskTypeFsRead, model.TaskTypeFsWrite, model.TaskTypeFsDelete, model.TaskTypeFsTransfer, model.TaskTypeNAT:
+		result.Data = "task type disabled in lean agent"
 	case model.TaskTypeKeepalive:
 	default:
 		printf("不支持的任务类型: %d", task.GetType())

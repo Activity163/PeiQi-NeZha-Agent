@@ -159,7 +159,7 @@ func validateIntegratedDNSTuple(generation integratedConfigGeneration, tuple dns
 
 func validateIntegratedTaskGates(generation integratedConfigGeneration, gates taskFeatureGates) error {
 	expected := integratedGenerationConfig(generation)
-	if gates.disableForceUpdate != expected.DisableForceUpdate || gates.disableCommandExecute != expected.DisableCommandExecute || gates.disableNat != expected.DisableNat || gates.disableSendQuery != expected.DisableSendQuery {
+	if gates.disableForceUpdate != expected.DisableForceUpdate || gates.disableCommandExecute != expected.DisableCommandExecute || gates.disableSendQuery != expected.DisableSendQuery {
 		return fmt.Errorf("torn task gates for generation %s: %+v", generation, gates)
 	}
 	return nil

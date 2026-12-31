@@ -147,7 +147,6 @@ func TestIntegratedTaskGateValidatorRejectsEveryCrossGenerationField(t *testing.
 	for name, mutate := range map[string]func(*taskFeatureGates){
 		"force-update": func(gates *taskFeatureGates) { gates.disableForceUpdate = b.DisableForceUpdate },
 		"command":      func(gates *taskFeatureGates) { gates.disableCommandExecute = b.DisableCommandExecute },
-		"nat":          func(gates *taskFeatureGates) { gates.disableNat = b.DisableNat },
 		"query":        func(gates *taskFeatureGates) { gates.disableSendQuery = b.DisableSendQuery },
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -69,16 +69,13 @@ func (s *ServiceLogger) Printf(format string, v ...interface{}) {
 	}
 }
 
+// Error is always emitted, even when debug logging is disabled, so failures
+// reported by the agent are never silently dropped.
 func (s *ServiceLogger) Error(v ...interface{}) error {
-	if s.enabled.Load() {
-		return s.logger.Errorf("NEZHA@%s>> %v", time.Now().Format(time.DateTime), fmt.Sprint(v...))
-	}
-	return nil
+	return s.logger.Errorf("NEZHA@%s>> %v", time.Now().Format(time.DateTime), fmt.Sprint(v...))
 }
 
+// Errorf is always emitted, even when debug logging is disabled.
 func (s *ServiceLogger) Errorf(format string, v ...interface{}) error {
-	if s.enabled.Load() {
-		return s.logger.Errorf("NEZHA@%s>> "+format, append([]interface{}{time.Now().Format(time.DateTime)}, v...)...)
-	}
-	return nil
+	return s.logger.Errorf("NEZHA@%s>> "+format, append([]interface{}{time.Now().Format(time.DateTime)}, v...)...)
 }
